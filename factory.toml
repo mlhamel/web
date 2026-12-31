@@ -1,0 +1,72 @@
+# factory.toml — per-repo queue drainer config (v1).
+# Precedence: built-in defaults < this file < the QUEUE_* env vars.
+# Every key below is commented out — the numeric knobs at their
+# built-in defaults, the rest illustrative examples; uncomment to set.
+# Machine paths, repo identity and tokens stay env-only, never here.
+# Full docs: docs/queue-drainer.md in the factory checkout.
+
+# Concurrent agent sessions per pass (>= 1).
+# max_parallel = 2
+
+# Model passed to headless opencode sessions (unset: opencode default).
+model = "ollama/glm-5.3-flash:cloud"
+
+# Cloud provider the sessions run on via OpenCode: anthropic, ollama
+# or openai. Unset stays on whatever opencode defaults to. Set together
+# with a stored API key (see the key store) and model ids the provider
+# understands. backend = "..." is accepted as an alias — same knob.
+provider = "ollama"
+
+# Opt-in advisor (#1239): a second provider/model the later advisor
+# slices (consult engine #1240 and on) read. Unset = the advisor stays
+# disabled and behavior is byte-identical to before. The advisor key
+# rides the same env-only path as the worker key — its standard env
+# var or the factory key store under the advisor provider's name —
+# never this file. advisor_model needs advisor.
+# advisor = "anthropic"
+# advisor_model = "claude-sonnet-4-5"
+
+# Respond tick order, csv of conflicts, ci, reviews.
+# signals = "conflicts,ci,reviews"
+
+# Conflict sessions one head sha may get before pinning needs-human (>= 1).
+# conflict_max_attempts = 3
+
+# CI-fix sessions one head sha may get before pinning needs-human (>= 1):
+# the first launch plus the retries — a session that dies without
+# pushing or commenting earns one retry; a settled-but-still-red head
+# relaunches until the count reaches this number.
+# ci_max_attempts = 2
+
+# Stall window in seconds: a session log showing no meaningful activity
+# this long is killed as provider-hung and the issue is requeued (>= 1).
+# stall_seconds = 900
+
+# Stalled sessions one issue may burn through before the issue is parked
+# needs-human (>= 1). A non-stalled run resets the count.
+# stall_max_attempts = 3
+
+# Advisor consults (#1240) a pass may spend per phase — plan/split,
+# unproductive requeue, pre-review diff — when an advisor provider is
+# configured (default 1; 0 turns the consult machinery off entirely;
+# the phases are independent budgets). No advisor, no consults.
+# consult_max = 1
+
+# One drainer session's timeout in seconds (>= 1).
+# timeout_seconds = 3600
+
+# Extra hosts a session container may reach through the fence proxy,
+# csv — additive to the shared default list, which can never be
+# revoked. No lowercasing: the hostname must match exactly as written.
+# egress_allow_hosts = "host.docker.internal, registry.example.org"
+
+# Session image docker-mode drainer sessions run in. Unset: the base
+# image session-run.sh derives from the versions.env pin
+# (factory-queue-factory:<opencode-pin>).
+# image = "ghcr.io/example/example-session:1.0.0"
+
+# Drain-pass cadence in minutes: a whole number from 1 to 30 that
+# divides 60 evenly (1, 2, 3, 4, 5, 6, 10, 12, 15, 20 or 30). Applied
+# only by the factory install command — changing it means
+# re-running the install so the timer unit is re-rendered.
+# timer_interval = 1
